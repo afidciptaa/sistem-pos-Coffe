@@ -14,7 +14,6 @@ function hashPin(pin) {
 function verifyPin(pin, stored) {
   if (!stored || typeof stored !== 'string') return false;
   if (!stored.includes(':')) {
-    // Fallback for legacy unhashed rows
     return String(pin) === stored;
   }
   const [salt, expectedHex] = stored.split(':');
@@ -486,7 +485,39 @@ function restockIngredient(payload) {
   }
 }
 
-function addProduct({ name, category, price, isDrink, imageData }) {
+function sanitizeRecipe(rawRecipe, isDrink) {
+  const clean = {};
+  if (rawRecipe && typeof rawRecipe === 'object') {
+    Object.entries(rawRecipe).forEach(([ingId, amt]) => {
+      const n = Number(amt);
+      if (ingId && Number.isFinite(n) && n > 0) {
+        clean[ingId] = n;
+      }
+    });
+  }
+  if (Object.keys(clean).length > 0) return clean;
+  return isDrink ? { ing_beans: 18, ing_milk: 150 } : { ing_croissant: 1 };
+}
+
+function addIngredient({ name, unit, stock, minStock, restockQty, restockCost }) {
+  const cleanName = String(name || '').trim();
+  if (!cleanName) return { ok: false, error: 'Nama bahan tidak boleh kosong.' };
+  const cleanUnit = ['gram', 'ml', 'pcs'].includes(unit) ? unit : 'gram';
+  const initStock = Math.max(0, Number(stock) || 0);
+  const maxStock = Math.max(initStock, Number(minStock || 0) * 4, 100);
+  const minVal = Math.max(0, Number(minStock) || 0);
+  const rQty = Math.max(1, Number(restockQty) || 100);
+  const rCost = Math.max(0, Number(restockCost) || 0);
+  const id = 'ing_' + Date.now();
+  db.run(
+    'INSERT INTO ingredients (id, name, stock, max_stock, min_stock, unit, restock_qty, restock_cost) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    [id, cleanName, initStock, maxStock, minVal, cleanUnit, rQty, rCost]
+  );
+  persist();
+  return { ok: true, id, state: getAllState() };
+}
+
+function addProduct({ name, category, price, isDrink, imageData, recipe }) {
   if (imageData) {
     if (typeof imageData !== 'string' || !imageData.startsWith('data:image/')) {
       return { ok: false, error: 'Format gambar produk tidak valid.' };
@@ -496,16 +527,16 @@ function addProduct({ name, category, price, isDrink, imageData }) {
     }
   }
   const id = 'm_' + Date.now();
-  const recipe = isDrink ? { ing_beans: 18, ing_milk: 150 } : { ing_croissant: 1 };
+  const finalRecipe = sanitizeRecipe(recipe, isDrink);
   db.run(
     'INSERT INTO products (id, name, category, price, is_drink, image_data, recipe_json) VALUES (?, ?, ?, ?, ?, ?, ?)',
-    [id, name, category, Number(price), isDrink ? 1 : 0, imageData || '', JSON.stringify(recipe)]
+    [id, name, category, Number(price), isDrink ? 1 : 0, imageData || '', JSON.stringify(finalRecipe)]
   );
   persist();
   return { ok: true, id, state: getAllState() };
 }
 
-function updateProduct({ id, name, category, price, isDrink, imageData }) {
+function updateProduct({ id, name, category, price, isDrink, imageData, recipe }) {
   if (!id) return { ok: false, error: 'ID produk tidak valid.' };
   if (imageData) {
     if (typeof imageData !== 'string' || !imageData.startsWith('data:image/')) {
@@ -515,10 +546,10 @@ function updateProduct({ id, name, category, price, isDrink, imageData }) {
       return { ok: false, error: 'Ukuran foto produk melebihi batas maksimal 2 MB.' };
     }
   }
-  const recipe = isDrink ? { ing_beans: 18, ing_milk: 150 } : { ing_croissant: 1 };
+  const finalRecipe = sanitizeRecipe(recipe, isDrink);
   db.run(
     'UPDATE products SET name = ?, category = ?, price = ?, is_drink = ?, image_data = ?, recipe_json = ? WHERE id = ?',
-    [name, category, Number(price), isDrink ? 1 : 0, imageData || '', JSON.stringify(recipe), id]
+    [name, category, Number(price), isDrink ? 1 : 0, imageData || '', JSON.stringify(finalRecipe), id]
   );
   persist();
   return { ok: true, id, state: getAllState() };
@@ -568,6 +599,7 @@ module.exports = {
   markOrderDone,
   addExpense,
   restockIngredient,
+  addIngredient,
   addProduct,
   updateProduct,
   deleteProduct,

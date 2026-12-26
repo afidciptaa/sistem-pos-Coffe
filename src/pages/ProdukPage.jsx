@@ -5,6 +5,7 @@ import { rp } from '../utils/format.js';
 
 export default function ProdukPage({
   products,
+  ingredients,
   prodForm,
   setProdForm,
   editingId,
@@ -14,6 +15,27 @@ export default function ProdukPage({
   onSubmitProduct,
   onDeleteProduct
 }) {
+  const ingMap = Object.fromEntries((ingredients || []).map((i) => [i.id, i]));
+  const recipe = prodForm.recipe || {};
+
+  const toggleIngredient = (ing) => {
+    setProdForm((p) => {
+      const next = { ...(p.recipe || {}) };
+      if (next[ing.id] !== undefined) {
+        delete next[ing.id];
+      } else {
+        next[ing.id] = ing.unit === 'pcs' ? 1 : ing.unit === 'ml' ? 150 : 18;
+      }
+      return { ...p, recipe: next };
+    });
+  };
+
+  const updateIngredientAmt = (ingId, val) => {
+    setProdForm((p) => ({
+      ...p,
+      recipe: { ...(p.recipe || {}), [ingId]: Math.max(0, Number(val) || 0) }
+    }));
+  };
   return (
     <section className="space-y-4 w-full">
       <div>
@@ -64,6 +86,40 @@ export default function ProdukPage({
             </select>
           </div>
           <div>
+            <label className="block font-medium mb-1.5" style={{ color: 'var(--muted)' }}>Komposisi / Resep Bahan (Potong Stok Otomatis)</label>
+            <div className="rounded-xl border p-2.5 space-y-1.5 max-h-44 overflow-y-auto" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+              {(ingredients || []).map((ing) => {
+                const checked = recipe[ing.id] !== undefined;
+                return (
+                  <div key={ing.id} className="flex items-center justify-between gap-2 py-1 px-1.5 rounded-lg" style={checked ? { background: 'var(--surface)' } : undefined}>
+                    <label className="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleIngredient(ing)}
+                        className="rounded accent-[#204028]"
+                      />
+                      <span className="truncate font-medium">{ing.name}</span>
+                    </label>
+                    {checked && (
+                      <div className="flex items-center gap-1 shrink-0">
+                        <input
+                          type="number"
+                          min="1"
+                          value={recipe[ing.id]}
+                          onChange={(e) => updateIngredientAmt(ing.id, e.target.value)}
+                          className="w-16 px-2 py-1 rounded-lg border text-right tabular-nums"
+                          style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--text)' }}
+                        />
+                        <span className="text-[11px] w-8" style={{ color: 'var(--muted)' }}>{ing.unit}</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          <div>
             <label className="block font-medium mb-1" style={{ color: 'var(--muted)' }}>Foto Produk (JPG / PNG, Maks 2 MB)</label>
             <input type="file" accept="image/*" onChange={onImageUpload} className="w-full px-3 py-2 rounded-xl border text-xs file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#204028] file:text-[#F4DDB4] cursor-pointer" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }} />
             {prodForm.imageData && (
@@ -104,7 +160,14 @@ export default function ProdukPage({
                           <CategoryIcon category={m.category} className="w-4 h-4" />
                         </div>
                       )}
-                      <span className="font-semibold">{m.name}</span>
+                      <div className="min-w-0">
+                        <div className="font-semibold">{m.name}</div>
+                        <div className="text-[11px] truncate max-w-[220px]" style={{ color: 'var(--muted)' }}>
+                          {Object.entries(m.recipe || {})
+                            .map(([id, amt]) => `${ingMap[id]?.name || id} ${amt}${ingMap[id]?.unit || ''}`)
+                            .join(', ') || '-'}
+                        </div>
+                      </div>
                     </td>
                     <td className="py-3 px-4" style={{ color: 'var(--muted)' }}>{m.category}</td>
                     <td className="py-3 px-4 text-right font-semibold tabular-nums">{rp(m.price)}</td>

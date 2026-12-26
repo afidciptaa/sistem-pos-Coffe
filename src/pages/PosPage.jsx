@@ -51,7 +51,7 @@ export default function PosPage({
         </div>
 
         <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto no-scrollbar pb-2">
-          <div className={`grid grid-cols-2 ${isAdmin ? 'sm:grid-cols-3 lg:grid-cols-4' : 'sm:grid-cols-3'} gap-3.5`}>
+          <div className={`grid grid-cols-2 ${isAdmin ? 'sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5' : 'sm:grid-cols-3 2xl:grid-cols-4'} gap-3.5`}>
           {filteredMenu.map((m) => {
             const qtyInCart = cart.filter((c) => c.id === m.id).reduce((s, c) => s + c.qty, 0);
             return (
@@ -95,7 +95,6 @@ export default function PosPage({
         </div>
       </div>
 
-      {/* Cart Panel (Hanya untuk Kasir) */}
       {!isAdmin && (
       <div className="lg:col-span-5 xl:col-span-4 rounded-2xl border p-4 flex flex-col gap-4 lg:h-full min-h-0" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
         <div className="flex flex-col gap-3 border-b pb-3 shrink-0" style={{ borderColor: 'var(--border)' }}>

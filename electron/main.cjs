@@ -27,6 +27,7 @@ function createWindow() {
     height: 820,
     minWidth: 1024,
     minHeight: 680,
+    icon: path.join(__dirname, '../public/app-icon.png'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -61,6 +62,7 @@ app.whenReady().then(async () => {
   ipcMain.handle('pos:markOrderDone', requireAuth((trxId) => db.markOrderDone(trxId)));
   ipcMain.handle('pos:addExpense', requireAdmin((payload) => db.addExpense(payload)));
   ipcMain.handle('pos:restockIngredient', requireAuth((payload) => db.restockIngredient(payload)));
+  ipcMain.handle('pos:addIngredient', requireAdmin((payload) => db.addIngredient(payload)));
   ipcMain.handle('pos:addProduct', requireAdmin((payload) => db.addProduct(payload)));
   ipcMain.handle('pos:updateProduct', requireAdmin((payload) => db.updateProduct(payload)));
   ipcMain.handle('pos:deleteProduct', requireAdmin((id) => db.deleteProduct(id)));

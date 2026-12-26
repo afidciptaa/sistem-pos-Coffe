@@ -36,7 +36,7 @@ export default function App() {
   const [expForm, setExpForm] = useState({ category: 'Restok Bahan', desc: '', amount: '' });
   const [restockModal, setRestockModal] = useState(null);
 
-  const [prodForm, setProdForm] = useState({ name: '', category: 'Coffee', price: '', isDrink: 'true', imageData: '' });
+  const [prodForm, setProdForm] = useState({ name: '', category: 'Coffee', price: '', isDrink: 'true', imageData: '', recipe: { ing_beans: 18, ing_milk: 150 } });
   const [editingProdId, setEditingProdId] = useState(null);
   const [settingsForm, setSettingsForm] = useState({ shopName: 'KopiKita', taxRate: 10, autoSticker: true });
   const [toast, setToast] = useState(null);
@@ -60,8 +60,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (dark) document.documentElement.classList.add('dark');
-    else document.documentElement.classList.remove('dark');
+    const root = document.documentElement;
+    root.classList.add('theme-transition');
+    if (dark) root.classList.add('dark');
+    else root.classList.remove('dark');
+    const t = setTimeout(() => root.classList.remove('theme-transition'), 480);
+    return () => clearTimeout(t);
   }, [dark]);
 
   const handleLogin = async (e) => {
@@ -205,20 +209,28 @@ export default function App() {
       category: m.category,
       price: String(m.price),
       isDrink: m.isDrink ? 'true' : 'false',
-      imageData: m.image || ''
+      imageData: m.image || '',
+      recipe: { ...(m.recipe || {}) }
     });
   };
 
   const handleCancelEditProduct = () => {
     setEditingProdId(null);
-    setProdForm({ name: '', category: 'Coffee', price: '', isDrink: 'true', imageData: '' });
+    setProdForm({ name: '', category: 'Coffee', price: '', isDrink: 'true', imageData: '', recipe: { ing_beans: 18, ing_milk: 150 } });
   };
 
   const handleSubmitProduct = async (e) => {
     e.preventDefault();
     const price = parseInt(prodForm.price, 10);
     if (!prodForm.name.trim() || !price || price <= 0) { showToast('Data Belum Lengkap', 'Isi nama produk dan harga dengan benar.'); return; }
-    const payload = { name: prodForm.name.trim(), category: prodForm.category, price, isDrink: prodForm.isDrink === 'true', imageData: prodForm.imageData };
+    const payload = {
+      name: prodForm.name.trim(),
+      category: prodForm.category,
+      price,
+      isDrink: prodForm.isDrink === 'true',
+      imageData: prodForm.imageData,
+      recipe: prodForm.recipe
+    };
     const res = editingProdId
       ? await window.posApi.updateProduct({ id: editingProdId, ...payload })
       : await window.posApi.addProduct(payload);
@@ -226,6 +238,14 @@ export default function App() {
     syncFromDb(res.state);
     showToast(editingProdId ? 'Produk Diperbarui' : 'Produk Ditambahkan', `${prodForm.name} tersimpan ke SQLite.`);
     handleCancelEditProduct();
+  };
+
+  const handleAddIngredient = async (payload) => {
+    const res = await window.posApi.addIngredient(payload);
+    if (!res.ok) { showToast('Gagal Menambah Bahan', res.error); return false; }
+    syncFromDb(res.state);
+    showToast('Bahan Ditambahkan', `${payload.name} tersimpan ke SQLite.`);
+    return true;
   };
 
   const handleDeleteProduct = async (id, name) => {
@@ -293,7 +313,8 @@ export default function App() {
         />
 
         <main className={`flex-1 min-h-0 p-4 lg:p-6 w-full flex flex-col overflow-y-auto no-scrollbar ${activeTab === 'pos' ? 'lg:overflow-hidden' : ''}`}>
-          <WelcomeBanner shopName={dbState.settings.shopName} user={user} dark={dark} />
+          <div className="w-full flex-1 min-h-0 flex flex-col">
+            <WelcomeBanner shopName={dbState.settings.shopName} user={user} dark={dark} />
           {activeTab === 'pos' && (
             <PosPage
               isAdmin={isAdmin}
@@ -338,6 +359,7 @@ export default function App() {
           {activeTab === 'produk' && isAdmin && (
             <ProdukPage
               products={dbState.products}
+              ingredients={dbState.ingredients}
               prodForm={prodForm}
               setProdForm={setProdForm}
               editingId={editingProdId}
@@ -351,11 +373,13 @@ export default function App() {
 
           {activeTab === 'stok' && (
             <StokPage
+              isAdmin={isAdmin}
               ingredients={dbState.ingredients}
               stockLogs={dbState.stockLogs}
               lowStockCount={lowStockCount}
               onQuickRestock={(id) => handleRestock(id)}
               onOpenManualRestock={(m) => setRestockModal({ ing: m, qty: String(m.restockQty), cost: String(m.restockCost) })}
+              onAddIngredient={handleAddIngredient}
             />
           )}
 
@@ -369,6 +393,7 @@ export default function App() {
               onLogout={handleLogout}
             />
           )}
+          </div>
         </main>
       </div>
 

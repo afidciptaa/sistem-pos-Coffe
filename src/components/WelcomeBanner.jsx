@@ -33,30 +33,30 @@ export default function WelcomeBanner({ shopName, user, dark }) {
 
   return (
     <section
-      className="relative overflow-hidden rounded-2xl border mb-5 min-h-[196px] shrink-0 flex items-center"
+      className="relative overflow-hidden rounded-2xl border mb-5 min-h-[220px] xl:min-h-[250px] 2xl:min-h-[276px] shrink-0 flex items-center"
       style={{
         backgroundColor: dark ? '#131614' : '#204028',
         borderColor: dark ? 'var(--border)' : '#18321F'
       }}
     >
-      {/* Background illustration for Dark & Light Mode */}
-      <div className="hidden md:block absolute inset-y-0 right-0 w-[560px] xl:w-[620px] max-w-[62%] h-full pointer-events-none select-none">
+      <div
+        className="hidden md:block absolute inset-y-0 right-0 w-[68%] lg:w-[64%] h-full pointer-events-none select-none"
+        style={{
+          WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, black 28%, black 100%)',
+          maskImage: 'linear-gradient(90deg, transparent 0%, black 28%, black 100%)'
+        }}
+      >
         <img
-          src={dark ? './welcome-dark.webp' : './welcome-light.webp'}
-          alt="Coffee Shop Illustration"
-          className="h-full w-full object-cover block"
-          style={{
-            objectPosition: '100% 30%',
-            ...(dark ? {} : { filter: 'brightness(0.86) contrast(1.04)' })
-          }}
+          src="./welcome-light.webp"
+          alt="Coffee Shop Light Illustration"
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-in-out ${dark ? 'opacity-0' : 'opacity-100'}`}
+          style={{ objectPosition: '100% 42%', filter: 'brightness(0.86) contrast(1.04)' }}
         />
-        <div
-          className="absolute inset-y-0 left-0 w-40 pointer-events-none"
-          style={{
-            background: dark
-              ? 'linear-gradient(90deg, #131614 0%, rgba(19, 22, 20, 0.85) 45%, rgba(19, 22, 20, 0) 100%)'
-              : 'linear-gradient(90deg, #204028 0%, rgba(32, 64, 40, 0.85) 45%, rgba(32, 64, 40, 0) 100%)'
-          }}
+        <img
+          src="./welcome-dark.webp"
+          alt="Coffee Shop Dark Illustration"
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-in-out ${dark ? 'opacity-100' : 'opacity-0'}`}
+          style={{ objectPosition: '100% 42%' }}
         />
       </div>
 

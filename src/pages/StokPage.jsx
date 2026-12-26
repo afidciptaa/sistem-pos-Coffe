@@ -1,7 +1,18 @@
-import React from 'react';
-import { Boxes, CheckCircle2, AlertTriangle, XCircle, RefreshCw, Plus } from 'lucide-react';
+import React, { useState } from 'react';
+import { Boxes, CheckCircle2, AlertTriangle, XCircle, RefreshCw, Plus, X } from 'lucide-react';
 
-export default function StokPage({ ingredients, stockLogs, lowStockCount, onQuickRestock, onOpenManualRestock }) {
+export default function StokPage({ isAdmin, ingredients, stockLogs, lowStockCount, onQuickRestock, onOpenManualRestock, onAddIngredient }) {
+  const [showAdd, setShowAdd] = useState(false);
+  const [newIng, setNewIng] = useState({ name: '', unit: 'gram', stock: '', minStock: '100', restockQty: '500', restockCost: '50000' });
+
+  const handleSaveIng = async (e) => {
+    e.preventDefault();
+    const ok = await onAddIngredient(newIng);
+    if (ok) {
+      setNewIng({ name: '', unit: 'gram', stock: '', minStock: '100', restockQty: '500', restockCost: '50000' });
+      setShowAdd(false);
+    }
+  };
   return (
     <section className="space-y-4 w-full">
       <div>
@@ -49,7 +60,50 @@ export default function StokPage({ ingredients, stockLogs, lowStockCount, onQuic
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
         <div className="xl:col-span-7 rounded-2xl border overflow-hidden" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-          <div className="px-4 py-3 border-b font-semibold text-xs" style={{ borderColor: 'var(--border)' }}>Daftar Stok Bahan</div>
+          <div className="px-4 py-3 border-b font-semibold text-xs flex items-center justify-between gap-2" style={{ borderColor: 'var(--border)' }}>
+            <span>Daftar Stok Bahan</span>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => setShowAdd((s) => !s)}
+                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1 text-white"
+                style={{ background: showAdd ? 'var(--muted)' : 'var(--orange)' }}
+              >
+                {showAdd ? <><X className="w-3 h-3" /> Tutup</> : <><Plus className="w-3 h-3" /> Tambah Bahan</>}
+              </button>
+            )}
+          </div>
+          {showAdd && isAdmin && (
+            <form onSubmit={handleSaveIng} className="p-4 border-b grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+              <div className="col-span-2 sm:col-span-2">
+                <label className="block text-[11px] font-medium mb-1" style={{ color: 'var(--muted)' }}>Nama Bahan</label>
+                <input type="text" required value={newIng.name} onChange={(e) => setNewIng((p) => ({ ...p, name: e.target.value }))} placeholder="Contoh: Biji Kopi Robusta" className="w-full px-3 py-1.5 rounded-lg border" style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }} />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium mb-1" style={{ color: 'var(--muted)' }}>Satuan</label>
+                <select value={newIng.unit} onChange={(e) => setNewIng((p) => ({ ...p, unit: e.target.value }))} className="w-full px-3 py-1.5 rounded-lg border" style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}>
+                  <option value="gram">gram</option>
+                  <option value="ml">ml</option>
+                  <option value="pcs">pcs</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium mb-1" style={{ color: 'var(--muted)' }}>Stok Awal</label>
+                <input type="number" min="0" required value={newIng.stock} onChange={(e) => setNewIng((p) => ({ ...p, stock: e.target.value }))} placeholder="1000" className="w-full px-3 py-1.5 rounded-lg border" style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }} />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium mb-1" style={{ color: 'var(--muted)' }}>Batas Min</label>
+                <input type="number" min="0" required value={newIng.minStock} onChange={(e) => setNewIng((p) => ({ ...p, minStock: e.target.value }))} className="w-full px-3 py-1.5 rounded-lg border" style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }} />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium mb-1" style={{ color: 'var(--muted)' }}>Takaran Restok Cepat</label>
+                <input type="number" min="1" required value={newIng.restockQty} onChange={(e) => setNewIng((p) => ({ ...p, restockQty: e.target.value }))} className="w-full px-3 py-1.5 rounded-lg border" style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }} />
+              </div>
+              <div className="col-span-2 sm:col-span-3 flex justify-end pt-1">
+                <button type="submit" className="px-4 py-1.5 rounded-lg font-bold text-[#F4DDB4] cursor-pointer" style={{ background: '#204028' }}>Simpan Bahan</button>
+              </div>
+            </form>
+          )}
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--muted)' }}>
