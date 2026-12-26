@@ -153,7 +153,7 @@ export function RestockModal({ restockModal, setRestockModal, onSubmit }) {
                     key={mult}
                     onClick={() => setRestockModal((r) => ({ ...r, qty: String(q), cost: String(c) }))}
                     className="py-1.5 px-2 rounded-xl border font-semibold cursor-pointer"
-                    style={Number(restockModal.qty) === q ? { background: 'var(--beige-soft)', borderColor: '#204028', color: '#204028' } : { background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--muted)' }}
+                    style={Number(restockModal.qty) === q ? { background: 'var(--beige-soft)', borderColor: 'var(--forest-border)', color: 'var(--forest-text)' } : { background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--muted)' }}
                   >
                     +{q} {restockModal.ing.unit}
                   </button>

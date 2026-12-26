@@ -20,7 +20,7 @@ export default function KeuanganPage({ ledger, transactions, financeTab, setFina
           <p className="text-xs" style={{ color: 'var(--muted)' }}>Dipisahkan antara pencatatan penjualan (kasir) dan pembelian barang / stok.</p>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={onExportExcel} className="px-3.5 py-2 rounded-xl border text-xs font-bold cursor-pointer hover:opacity-85 flex items-center gap-1.5" style={{ background: 'var(--surface)', borderColor: '#204028', color: 'var(--text)' }}>
+          <button onClick={onExportExcel} className="px-3.5 py-2 rounded-xl border text-xs font-bold cursor-pointer hover:opacity-85 flex items-center gap-1.5" style={{ background: 'var(--surface)', borderColor: 'var(--forest-border)', color: 'var(--text)' }}>
             <FileSpreadsheet className="w-4 h-4" style={{ color: 'var(--green)' }} />
             Export Excel
           </button>
@@ -51,7 +51,7 @@ export default function KeuanganPage({ ledger, transactions, financeTab, setFina
         <div className="rounded-2xl border p-4 flex flex-col justify-between" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
           <div className="flex items-center justify-between text-xs font-medium" style={{ color: 'var(--muted)' }}>
             <span>Selisih / Laba Bersih</span>
-            <Wallet className="w-4 h-4" style={{ color: '#204028' }} />
+            <Wallet className="w-4 h-4" style={{ color: 'var(--forest-text)' }} />
           </div>
           <div className="text-xl font-extrabold tabular-nums mt-1.5">{rp(totalIncome - totalExpense)}</div>
           <div className="text-[11px] mt-1" style={{ color: 'var(--muted)' }}>Penjualan - Pembelian</div>

@@ -100,7 +100,7 @@ export default function ProdukPage({
                       {m.image ? (
                         <img src={m.image} alt={m.name} className="w-9 h-9 rounded-lg object-cover shrink-0" />
                       ) : (
-                        <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: 'var(--beige-soft)', color: '#204028' }}>
+                        <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: 'var(--beige-soft)', color: 'var(--forest-text)' }}>
                           <CategoryIcon category={m.category} className="w-4 h-4" />
                         </div>
                       )}

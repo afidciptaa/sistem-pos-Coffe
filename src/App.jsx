@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import LoginScreen from './components/LoginScreen.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import Header from './components/Header.jsx';
+import WelcomeBanner from './components/WelcomeBanner.jsx';
 import { ModifierModal, StickerModal, ExpenseModal, RestockModal } from './components/Modals.jsx';
 import PosPage from './pages/PosPage.jsx';
 import RekapPage from './pages/RekapPage.jsx';
@@ -265,7 +266,7 @@ export default function App() {
   const totalIncome = dbState.ledger.filter((l) => l.type === 'in').reduce((s, l) => s + l.amount, 0);
 
   return (
-    <div className="min-h-screen w-full flex flex-col sm:flex-row">
+    <div className="h-screen w-full flex flex-col sm:flex-row overflow-hidden">
       <Sidebar
         shopName={dbState.settings.shopName}
         user={user}
@@ -280,7 +281,7 @@ export default function App() {
         onLogout={handleLogout}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
         <Header
           shopName={dbState.settings.shopName}
           isAdmin={isAdmin}
@@ -291,7 +292,8 @@ export default function App() {
           onLogout={handleLogout}
         />
 
-        <main className="flex-1 p-4 lg:p-6 overflow-y-auto w-full">
+        <main className={`flex-1 min-h-0 p-4 lg:p-6 w-full flex flex-col overflow-y-auto no-scrollbar ${activeTab === 'pos' ? 'lg:overflow-hidden' : ''}`}>
+          <WelcomeBanner shopName={dbState.settings.shopName} user={user} dark={dark} />
           {activeTab === 'pos' && (
             <PosPage
               isAdmin={isAdmin}
