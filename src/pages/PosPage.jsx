@@ -27,7 +27,7 @@ export default function PosPage({
   return (
     <section className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch w-full">
       <div className={`${isAdmin ? 'lg:col-span-12' : 'lg:col-span-7 xl:col-span-8'} min-w-0 flex flex-col min-h-0 lg:h-full gap-4`}>
-        <div className="flex items-center justify-between gap-3 shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div>
             <h2 className="text-base font-bold flex items-center gap-2">
               <CategoryIcon category={category} className="w-4 h-4 text-[#F97228]" />
@@ -51,7 +51,7 @@ export default function PosPage({
         </div>
 
         <div className="lg:flex-1 lg:min-h-0 lg:overflow-y-auto no-scrollbar pb-2">
-          <div className={`grid grid-cols-2 ${isAdmin ? 'sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5' : 'sm:grid-cols-3 2xl:grid-cols-4'} gap-3.5`}>
+          <div className={`grid grid-cols-2 ${isAdmin ? 'md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5' : 'lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4'} gap-3.5`}>
           {filteredMenu.map((m) => {
             const qtyInCart = cart.filter((c) => c.id === m.id).reduce((s, c) => s + c.qty, 0);
             return (
@@ -96,7 +96,7 @@ export default function PosPage({
       </div>
 
       {!isAdmin && (
-      <div className="lg:col-span-5 xl:col-span-4 rounded-2xl border p-4 flex flex-col gap-4 lg:h-full min-h-0" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+      <div className="lg:col-span-5 xl:col-span-4 rounded-2xl border p-4 flex flex-col gap-4 lg:h-full min-h-0 overflow-y-auto no-scrollbar" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
         <div className="flex flex-col gap-3 border-b pb-3 shrink-0" style={{ borderColor: 'var(--border)' }}>
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style={{ background: 'var(--beige-soft)', color: 'var(--forest-text)' }}>

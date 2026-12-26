@@ -3,7 +3,7 @@ import { Coffee, AlertTriangle, Shield, User, Lock } from 'lucide-react';
 
 export default function LoginScreen({ shopName, loginForm, setLoginForm, loginError, onSubmit }) {
   return (
-    <div className="min-h-screen w-full grid grid-cols-1 md:grid-cols-2 bg-white">
+    <div className="min-h-screen w-full grid grid-cols-1 md:grid-cols-2 bg-white overflow-y-auto">
       <div className="relative flex flex-col items-center justify-center p-8 sm:p-12 overflow-hidden" style={{ background: '#204028' }}>
         <div className="w-80 h-80 rounded-full absolute -top-20 -left-20 opacity-15 pointer-events-none" style={{ background: '#F4DDB4' }} />
         <div className="w-64 h-64 rounded-full absolute -bottom-16 -right-16 opacity-10 pointer-events-none" style={{ background: '#F97228' }} />

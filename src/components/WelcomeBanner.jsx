@@ -33,7 +33,7 @@ export default function WelcomeBanner({ shopName, user, dark }) {
 
   return (
     <section
-      className="relative overflow-hidden rounded-2xl border mb-5 min-h-[220px] xl:min-h-[250px] 2xl:min-h-[276px] shrink-0 flex items-center"
+      className="relative overflow-hidden rounded-2xl border mb-4 min-h-[168px] xl:min-h-[188px] 2xl:min-h-[208px] shrink-0 flex items-center"
       style={{
         backgroundColor: dark ? '#131614' : '#204028',
         borderColor: dark ? 'var(--border)' : '#18321F'
@@ -50,13 +50,13 @@ export default function WelcomeBanner({ shopName, user, dark }) {
           src="./welcome-light.webp"
           alt="Coffee Shop Light Illustration"
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-in-out ${dark ? 'opacity-0' : 'opacity-100'}`}
-          style={{ objectPosition: '100% 42%', filter: 'brightness(0.86) contrast(1.04)' }}
+          style={{ objectPosition: '100% 38%', filter: 'brightness(0.86) contrast(1.04)' }}
         />
         <img
           src="./welcome-dark.webp"
           alt="Coffee Shop Dark Illustration"
           className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-in-out ${dark ? 'opacity-100' : 'opacity-0'}`}
-          style={{ objectPosition: '100% 42%' }}
+          style={{ objectPosition: '100% 38%' }}
         />
       </div>
 
