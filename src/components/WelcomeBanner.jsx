@@ -33,14 +33,14 @@ export default function WelcomeBanner({ shopName, user, dark }) {
 
   return (
     <section
-      className="relative overflow-hidden rounded-2xl border mb-4 min-h-[168px] xl:min-h-[188px] 2xl:min-h-[208px] shrink-0 flex items-center"
+      className="relative overflow-hidden rounded-2xl border mb-4 min-h-[168px] xl:min-h-[188px] 2xl:min-h-[236px] shrink-0 flex items-center animate-fade-up"
       style={{
         backgroundColor: dark ? '#131614' : '#204028',
         borderColor: dark ? 'var(--border)' : '#18321F'
       }}
     >
       <div
-        className="hidden md:block absolute inset-y-0 right-0 w-[68%] lg:w-[64%] h-full pointer-events-none select-none"
+        className="hidden md:block absolute inset-y-0 right-0 w-[68%] lg:w-[64%] 2xl:w-[54%] h-full pointer-events-none select-none"
         style={{
           WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, black 28%, black 100%)',
           maskImage: 'linear-gradient(90deg, transparent 0%, black 28%, black 100%)'
@@ -49,14 +49,15 @@ export default function WelcomeBanner({ shopName, user, dark }) {
         <img
           src="./welcome-light.webp"
           alt="Coffee Shop Light Illustration"
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-in-out ${dark ? 'opacity-0' : 'opacity-100'}`}
-          style={{ objectPosition: '100% 38%', filter: 'brightness(0.86) contrast(1.04)' }}
+          decoding="async"
+          className={`absolute inset-0 h-full w-full object-cover object-[100%_38%] 2xl:object-[100%_52%] transition-opacity duration-500 ease-in-out ${dark ? 'opacity-0' : 'opacity-100'}`}
+          style={{ filter: 'brightness(0.86) contrast(1.04)' }}
         />
         <img
           src="./welcome-dark.webp"
           alt="Coffee Shop Dark Illustration"
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ease-in-out ${dark ? 'opacity-100' : 'opacity-0'}`}
-          style={{ objectPosition: '100% 38%' }}
+          decoding="async"
+          className={`absolute inset-0 h-full w-full object-cover object-[100%_38%] 2xl:object-[100%_52%] transition-opacity duration-500 ease-in-out ${dark ? 'opacity-100' : 'opacity-0'}`}
         />
       </div>
 
@@ -84,10 +85,9 @@ export default function WelcomeBanner({ shopName, user, dark }) {
             <div
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold tabular-nums border"
               style={{
-                background: 'rgba(255, 255, 255, 0.08)',
+                background: 'rgba(255, 255, 255, 0.10)',
                 borderColor: 'rgba(244, 221, 180, 0.22)',
-                color: '#FFFFFF',
-                backdropFilter: 'blur(6px)'
+                color: '#FFFFFF'
               }}
             >
               <Clock className="w-3.5 h-3.5 text-[#F97228]" />

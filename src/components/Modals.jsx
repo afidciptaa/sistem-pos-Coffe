@@ -5,7 +5,7 @@ export function ModifierModal({ modModal, setModModal, onConfirm }) {
   if (!modModal) return null;
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div className="rounded-2xl border max-w-md w-full p-5 space-y-4" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+      <div className="rounded-2xl border max-w-md w-full p-5 space-y-4 animate-pop-in" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
         <div className="flex items-start justify-between border-b pb-3" style={{ borderColor: 'var(--border)' }}>
           <div>
             <h3 className="font-bold text-sm">{modModal.product.name}</h3>
@@ -64,7 +64,7 @@ export function StickerModal({ stickerTrx, onClose }) {
   if (!stickerTrx) return null;
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div className="rounded-2xl border max-w-sm w-full p-5 space-y-4" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+      <div className="rounded-2xl border max-w-sm w-full p-5 space-y-4 animate-pop-in" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-sm">Label Stiker Cup</h3>
           <button onClick={onClose} className="text-base cursor-pointer px-1" style={{ color: 'var(--muted)' }}>&times;</button>
@@ -95,7 +95,7 @@ export function ExpenseModal({ open, expForm, setExpForm, onClose, onSubmit }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <form onSubmit={onSubmit} className="rounded-2xl border max-w-md w-full p-5 space-y-4" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+      <form onSubmit={onSubmit} className="rounded-2xl border max-w-md w-full p-5 space-y-4 animate-pop-in" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-sm">Catat Pembelian Barang / Stok</h3>
           <button type="button" onClick={onClose} className="text-base cursor-pointer px-1" style={{ color: 'var(--muted)' }}>&times;</button>
@@ -131,7 +131,7 @@ export function RestockModal({ restockModal, setRestockModal, onSubmit }) {
   if (!restockModal) return null;
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <form onSubmit={onSubmit} className="rounded-2xl border max-w-md w-full p-5 space-y-4" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+      <form onSubmit={onSubmit} className="rounded-2xl border max-w-md w-full p-5 space-y-4 animate-pop-in" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
         <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--border)' }}>
           <div>
             <h3 className="font-bold text-sm">Restok Bahan: {restockModal.ing.name}</h3>

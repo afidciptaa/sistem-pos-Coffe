@@ -131,6 +131,11 @@ function createSchema() {
       ref TEXT NOT NULL,
       detail TEXT NOT NULL
     );
+
+    CREATE INDEX IF NOT EXISTS idx_tx_created ON transactions(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_ledger_created ON finance_ledger(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_logs_created ON stock_logs(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_tx_items_trx ON transaction_items(transaction_id);
   `);
 }
 
@@ -142,7 +147,7 @@ function seedIfEmpty() {
   try {
     const users = [
       ['raka', '1234', 'Kasir', 'Raka Pratama'],
-      ['afid', '1234', 'Owner', 'Afid (Owner)']
+      ['budi', '1234', 'Owner', 'Budi Santoso']
     ];
     users.forEach(([u, p, r, d]) => {
       db.run('INSERT INTO users (username, pin, role, display_name) VALUES (?, ?, ?, ?)', [u, hashPin(p), r, d]);
@@ -252,6 +257,8 @@ async function initDatabase(userDataPath) {
 
   createSchema();
   seedIfEmpty();
+  db.run("UPDATE users SET username = 'budi', display_name = 'Budi Santoso' WHERE username = 'afid'");
+  if (db.getRowsModified() > 0) persist();
   return dbFilePath;
 }
 

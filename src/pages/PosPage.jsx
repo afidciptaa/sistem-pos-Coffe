@@ -58,7 +58,7 @@ export default function PosPage({
               <div
                 key={m.id}
                 onClick={() => !isAdmin && onOpenProduct(m)}
-                className={`rounded-2xl border p-3.5 flex flex-col justify-between gap-3 transition-all relative ${isAdmin ? '' : 'cursor-pointer hover:-translate-y-0.5 active:scale-[0.98]'}`}
+                className={`rounded-2xl border p-3.5 flex flex-col justify-between gap-3 transition-transform duration-150 relative ${isAdmin ? '' : 'cursor-pointer hover:-translate-y-0.5 active:scale-[0.98]'}`}
                 style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
               >
                 <div className="flex items-center justify-between">
@@ -70,7 +70,7 @@ export default function PosPage({
                 </div>
                 {m.image ? (
                   <div className="w-full rounded-xl overflow-hidden" style={{ background: 'var(--surface-2)' }}>
-                    <img src={m.image} alt={m.name} className="w-full h-auto max-h-48 object-cover block" />
+                    <img src={m.image} alt={m.name} loading="lazy" decoding="async" className="w-full h-auto max-h-48 object-cover block" />
                   </div>
                 ) : (
                   <div className="w-full aspect-[16/10] rounded-xl flex items-center justify-center" style={{ background: 'var(--surface-2)', color: 'var(--forest-text)' }}>
@@ -107,18 +107,25 @@ export default function PosPage({
               <div className="text-[11px] whitespace-nowrap" style={{ color: 'var(--muted)' }}>Pesanan Aktif</div>
             </div>
           </div>
-          <div className="grid grid-cols-2 w-full rounded-xl border p-1 text-xs gap-1" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+          <div className="relative grid grid-cols-2 w-full rounded-xl border p-1 text-xs" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+            <div
+              className={`absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none ${
+                orderType === 'Take Away' ? 'translate-x-full' : 'translate-x-0'
+              }`}
+              style={{ background: '#204028' }}
+            />
             {[
               { id: 'Dine In', label: 'Dine-in', icon: Utensils },
               { id: 'Take Away', label: 'Takeaway', icon: ShoppingBag }
             ].map((t) => {
               const Icon = t.icon;
+              const active = orderType === t.id;
               return (
                 <button
                   key={t.id}
                   onClick={() => setOrderType(t.id)}
-                  className="px-3 py-1.5 rounded-lg font-semibold cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
-                  style={orderType === t.id ? { background: '#204028', color: '#F4DDB4' } : { background: 'transparent', color: 'var(--muted)' }}
+                  className="relative z-10 px-3 py-1.5 rounded-lg font-semibold cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors duration-300 active:scale-[0.98]"
+                  style={{ color: active ? '#F4DDB4' : 'var(--muted)' }}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
                   <span>{t.label}</span>

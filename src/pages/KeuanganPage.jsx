@@ -10,8 +10,8 @@ export default function KeuanganPage({ ledger, transactions, financeTab, setFina
   const financeRows = financeTab === 'sales' ? salesRows : financeTab === 'purchases' ? purchaseRows : ledger;
 
   return (
-    <section className="space-y-4 w-full">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <section className="flex-1 min-h-0 flex flex-col gap-4 w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
         <div>
           <h2 className="text-base font-bold flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-[#F97228]" />
@@ -31,7 +31,7 @@ export default function KeuanganPage({ ledger, transactions, financeTab, setFina
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 shrink-0">
         <div className="rounded-2xl border p-4 flex flex-col justify-between" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
           <div className="flex items-center justify-between text-xs font-medium" style={{ color: 'var(--muted)' }}>
             <span>Penjualan Hari Ini</span>
@@ -72,7 +72,7 @@ export default function KeuanganPage({ ledger, transactions, financeTab, setFina
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 text-xs">
+      <div className="flex flex-wrap gap-1.5 text-xs shrink-0">
         {[
           { id: 'sales', label: 'Penjualan (Masuk)' },
           { id: 'purchases', label: 'Pembelian Barang & Stok (Keluar)' },
@@ -89,10 +89,10 @@ export default function KeuanganPage({ ledger, transactions, financeTab, setFina
         ))}
       </div>
 
-      <div className="rounded-2xl border overflow-hidden" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-        <div className="overflow-x-auto">
+      <div className="lg:flex-1 lg:min-h-0 rounded-2xl border overflow-hidden flex flex-col" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+        <div className="flex-1 min-h-0 overflow-auto no-scrollbar">
           <table className="w-full text-left text-xs">
-            <thead className="border-b" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--muted)' }}>
+            <thead className="sticky top-0 z-10 border-b" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--muted)' }}>
               <tr>
                 <th className="py-3 px-4 font-semibold">Jam</th>
                 <th className="py-3 px-4 font-semibold">Jenis</th>

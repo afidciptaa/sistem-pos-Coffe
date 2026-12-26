@@ -59,7 +59,7 @@ export default function SettingsPage({ settingsForm, setSettingsForm, dbFilePath
               <div className="flex items-center gap-2">
                 <Shield className="w-4 h-4" style={{ color: 'var(--orange)' }} />
                 <div>
-                  <div className="font-bold">Afid (afid)</div>
+                  <div className="font-bold">Budi Santoso (budi)</div>
                   <div className="text-[11px]" style={{ color: 'var(--muted)' }}>Admin &amp; Keuangan</div>
                 </div>
               </div>

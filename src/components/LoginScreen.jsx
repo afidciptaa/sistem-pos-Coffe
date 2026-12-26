@@ -8,7 +8,7 @@ export default function LoginScreen({ shopName, loginForm, setLoginForm, loginEr
         <div className="w-80 h-80 rounded-full absolute -top-20 -left-20 opacity-15 pointer-events-none" style={{ background: '#F4DDB4' }} />
         <div className="w-64 h-64 rounded-full absolute -bottom-16 -right-16 opacity-10 pointer-events-none" style={{ background: '#F97228' }} />
 
-        <div className="relative z-10 w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl flex flex-col items-center">
+        <div className="relative z-10 w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl flex flex-col items-center animate-pop-in">
           <img src="./cashier-vector.png" alt="Vektor Kasir POS" className="w-64 sm:w-72 h-auto object-contain" />
         </div>
         <div className="relative z-10 text-center mt-5 max-w-xs">
@@ -21,7 +21,7 @@ export default function LoginScreen({ shopName, loginForm, setLoginForm, loginEr
       </div>
 
       <div className="p-8 sm:p-12 lg:p-16 flex items-center justify-center bg-white text-[#1B2E20]">
-        <form onSubmit={onSubmit} className="w-full max-w-sm space-y-6">
+        <form onSubmit={onSubmit} className="w-full max-w-sm space-y-6 animate-fade-up">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm text-[#F4DDB4]" style={{ background: '#204028' }}>
               <Coffee className="w-5 h-5" />
@@ -50,12 +50,12 @@ export default function LoginScreen({ shopName, loginForm, setLoginForm, loginEr
                   value={loginForm.role}
                   onChange={(e) => {
                     const role = e.target.value;
-                    setLoginForm((f) => ({ ...f, role, username: role === 'Owner' ? 'afid' : 'raka' }));
+                    setLoginForm((f) => ({ ...f, role, username: role === 'Owner' ? 'budi' : 'raka' }));
                   }}
                   className="w-full py-2.5 bg-transparent font-semibold text-[#1B2E20] focus:outline-none"
                 >
                   <option value="Kasir">Kasir / Waiter (raka)</option>
-                  <option value="Owner">Owner / Admin (afid)</option>
+                  <option value="Owner">Owner / Admin (budi)</option>
                 </select>
               </div>
             </div>
@@ -85,7 +85,7 @@ export default function LoginScreen({ shopName, loginForm, setLoginForm, loginEr
             </div>
             <div className="flex items-center justify-between text-[11px] pt-1">
               <span className="text-[#66786B]">Kasir: <strong>raka / 1234</strong></span>
-              <span className="font-medium" style={{ color: '#F97228' }}>Admin: afid / 1234</span>
+              <span className="font-medium" style={{ color: '#F97228' }}>Admin: budi / 1234</span>
             </div>
           </div>
 

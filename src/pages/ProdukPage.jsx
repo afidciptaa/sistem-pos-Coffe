@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { PackagePlus, PlusCircle, Plus, Pencil, Check, X } from 'lucide-react';
 import CategoryIcon from '../components/CategoryIcon.jsx';
 import { rp } from '../utils/format.js';
@@ -13,10 +13,31 @@ export default function ProdukPage({
   onCancelEdit,
   onImageUpload,
   onSubmitProduct,
-  onDeleteProduct
+  onDeleteProduct,
+  onAddIngredient
 }) {
+  const [showNewIng, setShowNewIng] = useState(false);
+  const [newIng, setNewIng] = useState({ name: '', unit: 'ml', stock: '1000', dose: '20' });
   const ingMap = Object.fromEntries((ingredients || []).map((i) => [i.id, i]));
   const recipe = prodForm.recipe || {};
+
+  const handleQuickAddIng = async () => {
+    if (!newIng.name.trim()) return;
+    const newId = await onAddIngredient({
+      name: newIng.name.trim(),
+      unit: newIng.unit,
+      stock: Number(newIng.stock) || 0,
+      minStock: newIng.unit === 'pcs' ? 5 : 100,
+      restockQty: newIng.unit === 'pcs' ? 20 : 500,
+      restockCost: 0
+    });
+    if (newId) {
+      const dose = Math.max(1, Number(newIng.dose) || 1);
+      setProdForm((p) => ({ ...p, recipe: { ...(p.recipe || {}), [newId]: dose } }));
+      setNewIng({ name: '', unit: 'ml', stock: '1000', dose: '20' });
+      setShowNewIng(false);
+    }
+  };
 
   const toggleIngredient = (ing) => {
     setProdForm((p) => {
@@ -85,24 +106,111 @@ export default function ProdukPage({
               <option value="false">Makanan / Pastry (Langsung Tambah)</option>
             </select>
           </div>
-          <div>
-            <label className="block font-medium mb-1.5" style={{ color: 'var(--muted)' }}>Komposisi / Resep Bahan (Potong Stok Otomatis)</label>
-            <div className="rounded-xl border p-2.5 space-y-1.5 max-h-44 overflow-y-auto" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="block font-medium" style={{ color: 'var(--muted)' }}>Komposisi / Resep Bahan</label>
+              <span className="text-[11px]" style={{ color: 'var(--muted)' }}>{Object.keys(recipe).length} dipilih</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
               {(ingredients || []).map((ing) => {
                 const checked = recipe[ing.id] !== undefined;
                 return (
-                  <div key={ing.id} className="flex items-center justify-between gap-2 py-1 px-1.5 rounded-lg" style={checked ? { background: 'var(--surface)' } : undefined}>
-                    <label className="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleIngredient(ing)}
-                        className="rounded accent-[#204028]"
-                      />
-                      <span className="truncate font-medium">{ing.name}</span>
-                    </label>
-                    {checked && (
-                      <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    key={ing.id}
+                    type="button"
+                    onClick={() => toggleIngredient(ing)}
+                    className="px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1.5 transition-all duration-150"
+                    style={
+                      checked
+                        ? { background: '#204028', borderColor: '#204028', color: '#F4DDB4' }
+                        : { background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--muted)' }
+                    }
+                  >
+                    {checked ? <Check className="w-3 h-3 shrink-0" /> : <Plus className="w-3 h-3 shrink-0 opacity-70" />}
+                    <span>{ing.name}</span>
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setShowNewIng((s) => !s)}
+                className="px-2.5 py-1.5 rounded-xl border border-dashed text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1 transition-all duration-150"
+                style={{ borderColor: 'var(--orange)', color: 'var(--orange)', background: 'var(--orange-soft)' }}
+              >
+                {showNewIng ? <X className="w-3 h-3 shrink-0" /> : <Plus className="w-3 h-3 shrink-0" />}
+                <span>{showNewIng ? 'Tutup' : 'Bahan Baru'}</span>
+              </button>
+            </div>
+            {showNewIng && (
+              <div className="rounded-xl border p-3 space-y-2" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="col-span-2 sm:col-span-1">
+                    <label className="block text-[11px] mb-1" style={{ color: 'var(--muted)' }}>Nama Bahan Baru</label>
+                    <input
+                      type="text"
+                      value={newIng.name}
+                      onChange={(e) => setNewIng((p) => ({ ...p, name: e.target.value }))}
+                      placeholder="Contoh: Lemon / Fresh Milk"
+                      className="w-full px-2.5 py-1.5 rounded-lg border"
+                      style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] mb-1" style={{ color: 'var(--muted)' }}>Satuan</label>
+                    <select
+                      value={newIng.unit}
+                      onChange={(e) => setNewIng((p) => ({ ...p, unit: e.target.value }))}
+                      className="w-full px-2.5 py-1.5 rounded-lg border"
+                      style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}
+                    >
+                      <option value="ml">ml</option>
+                      <option value="gram">gram</option>
+                      <option value="pcs">pcs</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] mb-1" style={{ color: 'var(--muted)' }}>Stok Awal</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={newIng.stock}
+                      onChange={(e) => setNewIng((p) => ({ ...p, stock: e.target.value }))}
+                      className="w-full px-2.5 py-1.5 rounded-lg border tabular-nums"
+                      style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] mb-1" style={{ color: 'var(--muted)' }}>Takaran / Porsi</label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={newIng.dose}
+                      onChange={(e) => setNewIng((p) => ({ ...p, dose: e.target.value }))}
+                      className="w-full px-2.5 py-1.5 rounded-lg border tabular-nums"
+                      style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={handleQuickAddIng}
+                    className="px-3 py-1.5 rounded-lg text-[11px] font-bold text-[#F4DDB4] cursor-pointer"
+                    style={{ background: '#204028' }}
+                  >
+                    Simpan &amp; Pakai Bahan
+                  </button>
+                </div>
+              </div>
+            )}
+            {Object.keys(recipe).length > 0 && (
+              <div className="rounded-xl border p-2.5 space-y-1.5" style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}>
+                {(ingredients || [])
+                  .filter((ing) => recipe[ing.id] !== undefined)
+                  .map((ing) => (
+                    <div key={ing.id} className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg" style={{ background: 'var(--surface)' }}>
+                      <span className="font-medium truncate">{ing.name}</span>
+                      <div className="flex items-center gap-1.5 shrink-0">
                         <input
                           type="number"
                           min="1"
@@ -113,11 +221,10 @@ export default function ProdukPage({
                         />
                         <span className="text-[11px] w-8" style={{ color: 'var(--muted)' }}>{ing.unit}</span>
                       </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                    </div>
+                  ))}
+              </div>
+            )}
           </div>
           <div>
             <label className="block font-medium mb-1" style={{ color: 'var(--muted)' }}>Foto Produk (JPG / PNG, Maks 2 MB)</label>
@@ -169,8 +276,8 @@ export default function ProdukPage({
                         </div>
                       </div>
                     </td>
-                    <td className="py-3 px-4" style={{ color: 'var(--muted)' }}>{m.category}</td>
-                    <td className="py-3 px-4 text-right font-semibold tabular-nums">{rp(m.price)}</td>
+                    <td className="py-3 px-4 whitespace-nowrap" style={{ color: 'var(--muted)' }}>{m.category}</td>
+                    <td className="py-3 px-4 text-right font-semibold tabular-nums whitespace-nowrap">{rp(m.price)}</td>
                     <td className="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
                       <button onClick={() => onStartEdit(m)} className="px-2.5 py-1 rounded-lg border text-[11px] font-medium cursor-pointer inline-flex items-center gap-1" style={{ borderColor: 'var(--border)', color: 'var(--text)' }}>
                         <Pencil className="w-3 h-3" /> Edit

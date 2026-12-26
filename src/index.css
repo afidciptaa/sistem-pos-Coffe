@@ -7,15 +7,15 @@
   --forest-text: #204028;
   --forest-border: #204028;
   --beige: #F4DDB4;
-  --beige-soft: #FAF3E6;
+  --beige-soft: #EFE6D5;
   --orange: #F97228;
-  --orange-soft: #FFF0E6;
-  --bg: #F3ECE0;
-  --surface: #FFFFFF;
-  --surface-2: #F5EFE3;
-  --border: #D5C7AE;
-  --text: #1B2E20;
-  --muted: #5A6B5E;
+  --orange-soft: #FCE8DB;
+  --bg: #EAE1D0;
+  --surface: #F7F2E8;
+  --surface-2: #EDE5D6;
+  --border: #CFC0A4;
+  --text: #1E2D22;
+  --muted: #556659;
   --green: #1E824C;
   --green-soft: #E9F7EF;
   --red: #D63B3B;
@@ -67,4 +67,49 @@ html.theme-transition *::after {
     color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@keyframes fadeUpIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUpIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pop-in {
+  animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-toast-in {
+  animation: toastIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

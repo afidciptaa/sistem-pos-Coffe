@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import LoginScreen from './components/LoginScreen.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import Header from './components/Header.jsx';
@@ -198,7 +198,26 @@ export default function App() {
       return;
     }
     const reader = new FileReader();
-    reader.onload = (ev) => setProdForm((p) => ({ ...p, imageData: ev.target.result }));
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 800;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL('image/webp', 0.82);
+        const finalData = compressed.startsWith('data:image/webp')
+          ? compressed
+          : canvas.toDataURL('image/jpeg', 0.82);
+        setProdForm((p) => ({ ...p, imageData: finalData }));
+      };
+      img.src = ev.target.result;
+    };
     reader.readAsDataURL(file);
   };
 
@@ -242,10 +261,10 @@ export default function App() {
 
   const handleAddIngredient = async (payload) => {
     const res = await window.posApi.addIngredient(payload);
-    if (!res.ok) { showToast('Gagal Menambah Bahan', res.error); return false; }
+    if (!res.ok) { showToast('Gagal Menambah Bahan', res.error); return null; }
     syncFromDb(res.state);
     showToast('Bahan Ditambahkan', `${payload.name} tersimpan ke SQLite.`);
-    return true;
+    return res.id;
   };
 
   const handleDeleteProduct = async (id, name) => {
@@ -270,6 +289,17 @@ export default function App() {
     showToast('Export Excel Berhasil', `File ${filename} siap dibuka di Excel.`);
   };
 
+  const filteredMenu = useMemo(() => {
+    if (!dbState) return [];
+    const q = searchMenu.toLowerCase();
+    return dbState.products.filter((m) => (category === 'Semua' || m.category === category) && m.name.toLowerCase().includes(q));
+  }, [dbState, category, searchMenu]);
+
+  const cartCount = useMemo(() => cart.reduce((s, c) => s + c.qty, 0), [cart]);
+  const prosesCount = useMemo(() => (dbState ? dbState.transactions.filter((t) => t.status === 'Diproses').length : 0), [dbState]);
+  const lowStockCount = useMemo(() => (dbState ? dbState.ingredients.filter((i) => i.stock <= i.minStock).length : 0), [dbState]);
+  const totalIncome = useMemo(() => (dbState ? dbState.ledger.filter((l) => l.type === 'in').reduce((s, l) => s + l.amount, 0) : 0), [dbState]);
+
   if (!dbState) {
     return <div className="min-h-screen flex items-center justify-center text-sm font-semibold" style={{ background: 'var(--bg)', color: 'var(--text)' }}>Memuat database SQLite...</div>;
   }
@@ -279,11 +309,6 @@ export default function App() {
   }
 
   const isAdmin = user.role === 'Owner';
-  const filteredMenu = dbState.products.filter((m) => (category === 'Semua' || m.category === category) && m.name.toLowerCase().includes(searchMenu.toLowerCase()));
-  const cartCount = cart.reduce((s, c) => s + c.qty, 0);
-  const prosesCount = dbState.transactions.filter((t) => t.status === 'Diproses').length;
-  const lowStockCount = dbState.ingredients.filter((i) => i.stock <= i.minStock).length;
-  const totalIncome = dbState.ledger.filter((l) => l.type === 'in').reduce((s, l) => s + l.amount, 0);
 
   return (
     <div className="h-screen w-full flex flex-col sm:flex-row overflow-hidden">
@@ -312,9 +337,10 @@ export default function App() {
           onLogout={handleLogout}
         />
 
-        <main className={`flex-1 min-h-0 p-4 lg:p-6 w-full flex flex-col overflow-y-auto no-scrollbar ${activeTab === 'pos' ? 'lg:overflow-hidden' : ''}`}>
+        <main className={`flex-1 min-h-0 p-4 lg:p-6 w-full flex flex-col overflow-y-auto no-scrollbar ${activeTab === 'pos' || activeTab === 'keuangan' ? 'lg:overflow-hidden' : ''}`}>
           <div className="w-full flex-1 min-h-0 flex flex-col">
             <WelcomeBanner shopName={dbState.settings.shopName} user={user} dark={dark} />
+          <div key={activeTab} className="flex-1 min-h-0 flex flex-col animate-fade-up">
           {activeTab === 'pos' && (
             <PosPage
               isAdmin={isAdmin}
@@ -368,6 +394,7 @@ export default function App() {
               onImageUpload={handleImageUpload}
               onSubmitProduct={handleSubmitProduct}
               onDeleteProduct={handleDeleteProduct}
+              onAddIngredient={handleAddIngredient}
             />
           )}
 
@@ -394,6 +421,7 @@ export default function App() {
             />
           )}
           </div>
+          </div>
         </main>
       </div>
 
@@ -403,7 +431,7 @@ export default function App() {
       <RestockModal restockModal={restockModal} setRestockModal={setRestockModal} onSubmit={handleSubmitRestockModal} />
 
       {toast && (
-        <div className="fixed bottom-4 right-4 max-w-sm rounded-xl border p-3.5 text-xs z-50 shadow-lg" style={{ background: 'var(--surface)', borderColor: '#204028' }}>
+        <div className="fixed bottom-4 right-4 max-w-sm rounded-xl border p-3.5 text-xs z-50 shadow-lg animate-toast-in" style={{ background: 'var(--surface)', borderColor: '#204028' }}>
           <div className="font-bold" style={{ color: '#F97228' }}>{toast.title}</div>
           <div className="mt-0.5" style={{ color: 'var(--muted)' }}>{toast.msg}</div>
         </div>
